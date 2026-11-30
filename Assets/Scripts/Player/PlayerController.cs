@@ -6,19 +6,18 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     public float speed;
+    public GameObject prefabJumpscare;
 
     private Animator animator;
     private Rigidbody2D rigidbody2DPlayer;
     private Vector2 input;
     private bool isKnockback;
-    private Jumpscare jumpscare;
     private PlayerInput playerInput;
 
     void Start()
     {
         rigidbody2DPlayer = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
-        jumpscare = GetComponent<Jumpscare>();
         playerInput = GetComponent<PlayerInput>();
     }
 
@@ -79,15 +78,8 @@ public class PlayerController : MonoBehaviour
             Vector2 direction = collision.contacts[0].normal;
             rigidbody2DPlayer.position += direction * 0.1f;
 
-            StartCoroutine(JumpscareTime(jumpscare.time));
+            Jumpscare jumpscare = Instantiate(prefabJumpscare).GetComponent<Jumpscare>();
+            jumpscare.Setup(jumpscare.time, jumpscare.img);
         }
-    }
-
-    IEnumerator JumpscareTime(float time)
-    {
-        jumpscare.Setup(time, jumpscare.img);
-        PauseController.SetPause(true);
-        yield return new WaitForSeconds(time);
-        PauseController.SetPause(false);
     }
 }
