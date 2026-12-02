@@ -1,12 +1,7 @@
 using UnityEngine;
 
-public class ContactDamage : MonoBehaviour
+public class ContactDamage : Damage
 {
-    public int damage;
-
-    public float knockbackForce;
-    public float knockbackDuration;
-
     void OnTriggerEnter2D(Collider2D collision)
     {
         Health health = collision.GetComponent<Health>();
