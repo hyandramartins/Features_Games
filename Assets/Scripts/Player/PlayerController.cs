@@ -1,29 +1,39 @@
 using System.Collections;
-using Unity.Mathematics;
-using Unity.VisualScripting;
-using UnityEditor.Tilemaps;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
+
 
 public class PlayerController : MonoBehaviour
 {
     public float speed;
-    
+    public GameObject prefabJumpscare;
+
     private Animator animator;
     private Rigidbody2D rigidbody2DPlayer;
     private Vector2 input;
     private bool isKnockback;
+    private PlayerInput playerInput;
 
     void Start()
     {
         rigidbody2DPlayer = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        playerInput = GetComponent<PlayerInput>();
     }
 
     void FixedUpdate()
     {
-        if(!isKnockback)
+        if(PauseController.Pause)
+        {
+            rigidbody2DPlayer.linearVelocity = Vector2.zero;
+            animator.SetBool("isWalking", false);
+            playerInput.actions["Move"].Disable();
+        }
+        else
+        {
+            playerInput.actions["Move"].Enable();
+        }
+        if (!isKnockback)
         {
             rigidbody2DPlayer.linearVelocity = input * speed;
             animator.SetBool("isWalking", rigidbody2DPlayer.linearVelocity.magnitude > 0);
@@ -34,7 +44,7 @@ public class PlayerController : MonoBehaviour
     {
         input = context.ReadValue<Vector2>();
 
-        if(input.x != 0)
+        if (input.x != 0)
         {
             animator.SetFloat("InputX", input.x);
             animator.SetFloat("LastInputX", input.x);
@@ -56,8 +66,20 @@ public class PlayerController : MonoBehaviour
         rigidbody2DPlayer.linearVelocity = direction * knockbackForce;
 
         yield return new WaitForSeconds(knockbackDuration);
-        
+
         rigidbody2DPlayer.linearVelocity = Vector2.zero;
         isKnockback = false;
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Wall"))
+        {
+            Vector2 direction = collision.contacts[0].normal;
+            rigidbody2DPlayer.position += direction * 0.1f;
+
+            Jumpscare jumpscare = Instantiate(prefabJumpscare).GetComponent<Jumpscare>();
+            jumpscare.Setup(jumpscare.time, jumpscare.img);
+        }
     }
 }
