@@ -9,9 +9,9 @@ public class EnemyPatrol : EnemyMoviment
 
     private bool isWaiting;
 
-    public override void Move(Transform target)
+    public override void Move(Transform target, bool isAttacking)
     {
-        base.Move(target);
+        base.Move(target, isAttacking);
 
         if (!chasing && !isWaiting)
         {
