@@ -20,8 +20,16 @@ public class EnemyMoviment : MonoBehaviour
         animator = GetComponent<Animator>();
     }
 
-    public virtual void Move(Transform target)
+    public virtual void Move(Transform target, bool isAttacking)
     {
+        if(isAttacking)
+        {
+            rigidbody2DEnemy.linearVelocity = Vector2.zero;
+            SetWalking(false);
+            SetIdle(false);
+            return;
+        }
+
         Vector2 direction = (target.position - transform.position).normalized;
         float distance = Vector2.Distance(transform.position, target.position);
 
