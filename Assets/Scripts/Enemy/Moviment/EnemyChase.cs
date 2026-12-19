@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class EnemyChase : EnemyMoviment
 {
-    public override void Move(Transform target)
+    public override void Move(Transform target, bool isAttacking)
     {
-        base.Move(target);
+        base.Move(target, isAttacking);
     }
 }
