@@ -52,7 +52,7 @@ public class PlayerController : MonoBehaviour
 
         animator.SetTrigger("damage");
 
-        Vector2 direction = (transform.position - dealDamage.position);
+        Vector2 direction = (transform.position - dealDamage.position).normalized;
         rigidbody2DPlayer.linearVelocity = direction * knockbackForce;
 
         yield return new WaitForSeconds(knockbackDuration);
